@@ -21,22 +21,37 @@ func main() {
 
 	fsys := os.DirFS("data")
 
-	data, err := extract(fsys, "presidentiel_T1_2022")
+	// Presidentiel
+	data, err := extract(fsys, "presidentiel_2022_T1")
 	if err != nil {
 		panic(err)
 	}
-	events := vote.Presidentiel_T1_2022(data)
+	events := vote.Presidentiel_2022_T1(data)
 
+	// Municipales
+	data, err = extract(fsys, "municipales_2026_T1")
+	if err != nil {
+		panic(err)
+	}
+	events = append(events, vote.Municipales_2026_T1(data)...)
+
+	// Common
 	out := writefs.Os("public")
 	writefs.WriteFile(out, "style.css", common2.STYLE)
 	writefs.WriteFile(out, "favicon.ico", common2.FAVICON)
 
 	cities := common2.MergeCities(events)
 	for _, city := range cities {
+		if city.Location.Departement != common2.DepartementAube {
+			continue
+		}
 		writefs.WriteFile(out, city.Location.AbsolutePath(), city.Render())
 	}
 
 	for location, station := range common2.MergeVoteStation(events) {
+		if location.Departement != common2.DepartementAube {
+			continue
+		}
 		location.StationID = common2.Name{}
 		if cities[location].ManyStationInCity {
 			writefs.WriteFile(out, station.Location.AbsolutePath(), station.Render())

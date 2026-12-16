@@ -1,6 +1,8 @@
 package common2
 
 import (
+	"bytes"
+	"cmp"
 	"slices"
 )
 
@@ -19,7 +21,7 @@ func MergeCities(events []Event) (cities map[Location]*Zone) {
 			}
 			cities[location] = z
 		}
-		if !event.Circonscription.Empty() {
+		if !event.Circonscription.IsEmpty() {
 			z.Top = append(z.Top, Location{
 				Departement: event.Departement,
 				Sub:         event.Circonscription,
@@ -89,8 +91,8 @@ func MergeVoteStation(events []Event) (stations map[Location]*Zone) {
 			}
 			stations[location] = z
 		}
-		if len(z.Top) == 1 && !event.Circonscription.Empty() {
-			z.Top = append(z.Sub, Location{
+		if len(z.Top) == 1 && !event.Circonscription.IsEmpty() {
+			z.Top = append(z.Top, Location{
 				Departement: event.Departement,
 				Sub:         event.Circonscription,
 			})
@@ -107,27 +109,45 @@ func (zone *Zone) mergeVote(event *Event) {
 		if vote.Register == 0 {
 			vote.VoteID = event.VoteID
 			vote.CandidateID = event.CandidateID
+			sortCandidates(event.Candidates[:])
 			vote.Candidates = event.Candidates
-			vote.Results = event.Results
+		}
+		if vote.CandidateID == event.CandidateID {
+			for i, r := range event.Results {
+				vote.Results[i] += r
+			}
 		} else {
+			// Else agregation of different city, so we erase preevious data
 			vote.CandidateID = Name{}
 			vote.Candidates = [CandidatesLen]Candidate{}
+			vote.Results = [CandidatesLen]uint{}
 		}
 		vote.Sum[OpinionOther] += event.Register - event.Abstention - event.Blank - event.Null
 	} else {
 		if vote.Register == 0 {
 			vote.VoteID = event.VoteID
 			vote.CandidateID = event.CandidateID
+			sortCandidates(event.Candidates[:])
 			vote.Candidates = event.Candidates
 			vote.Results = event.Results
-		}
-		if vote.CandidateID == event.CandidateID {
+		} else if vote.CandidateID == event.CandidateID {
 			for _, candidate := range event.Candidates {
+				if candidate.Name.IsEmpty() {
+					continue
+				}
 				vote.Results[candidate.ID] += event.Results[candidate.ID]
 				vote.Sum[candidate.Opinion] += event.Results[candidate.ID]
 			}
 		} else {
+			if vote.CandidateID.IsEmpty() {
+				vote.CandidateID = Name{}
+				vote.Candidates = [CandidatesLen]Candidate{}
+				vote.Results = [CandidatesLen]uint{}
+			}
 			for _, candidate := range event.Candidates {
+				if candidate.Name.IsEmpty() {
+					continue
+				}
 				vote.Sum[candidate.Opinion] += event.Results[candidate.ID]
 			}
 		}
@@ -143,6 +163,9 @@ func (event *Event) Sum() (sum [OpinionLength]uint) {
 		sum[OpinionOther] = event.Register - event.Abstention - event.Blank - event.Null
 	} else {
 		for _, candidate := range event.Candidates {
+			if candidate.Name.IsEmpty() {
+				continue
+			}
 			sum[candidate.Opinion] += event.Results[candidate.ID]
 		}
 	}
@@ -150,4 +173,13 @@ func (event *Event) Sum() (sum [OpinionLength]uint) {
 	sum[OpinionBlank] = event.Blank
 	sum[OpinionNull] = event.Null
 	return
+}
+
+func sortCandidates(candidates []Candidate) {
+	slices.SortFunc(candidates, func(a, b Candidate) int {
+		return cmp.Or(
+			cmp.Compare(a.Opinion, b.Opinion),
+			bytes.Compare(a.Party[:], b.Party[:]),
+		)
+	})
 }

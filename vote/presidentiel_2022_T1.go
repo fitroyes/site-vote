@@ -7,7 +7,7 @@ import (
 // Source: https://static.data.gouv.fr/resources/election-presidentielle-des-10-et-24-avril-2022-resultats-definitifs-du-1er-tour/20220414-152542/resultats-par-niveau-burvot-t1-france-entiere.txt
 // Header: `Code du département;Libellé du département;Code de la circonscription;Libellé de la circonscription;Code de la commune;Libellé de la commune;Code du b.vote;Inscrits;Abstentions;% Abs/Ins;Votants;% Vot/Ins;Blancs;% Blancs/Ins;% Blancs/Vot;Nuls;% Nuls/Ins;% Nuls/Vot;Exprimés;% Exp/Ins;% Exp/Vot;N°Panneau;Sexe;Nom;Prénom;Voix;% Voix/Ins;% Voix/Exp`
 
-func Presidentiel_T1_2022(data []byte) []common2.Event {
+func Presidentiel_2022_T1(data []byte) []common2.Event {
 	CandidateID := common2.NewName("France")
 	candidates := [common2.CandidatesLen]common2.Candidate{
 		{ID: 0, Name: common2.NewName("Nathalie ARTHAUD"), Gender: common2.GenderWoman, Opinion: common2.OpinionFarLeft, Party: common2.NewName("LO")},
@@ -24,7 +24,7 @@ func Presidentiel_T1_2022(data []byte) []common2.Event {
 		{ID: 11, Name: common2.NewName("Nicolas DUPONT-AIGNAN"), Gender: common2.GenderMan, Opinion: common2.OpinionFarRight, Party: common2.NewName("DLF")},
 	}
 
-	lines := parse(data, []byte(";"))
+	lines := parseISO8859_1(data, []byte(";"))
 	events := make([]common2.Event, len(lines))
 
 	for i, line := range lines {

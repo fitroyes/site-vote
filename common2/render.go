@@ -36,7 +36,7 @@ func (zone *Zone) Render() (content []byte) {
 			render.IfS(zone.Location.Departement == 0, render.H(`<link rel=icon href=favicon.ico>`)),
 			render.IfS(zone.Location.Departement != 0, render.H(`<link rel=icon href=../favicon.ico>`)),
 			render.N("title",
-				render.If(!zone.Location.StationID.Empty(), func() render.Node {
+				render.If(!zone.Location.StationID.IsEmpty(), func() render.Node {
 					return render.N("", "[", zone.Location.StationID.String(), "] ")
 				}),
 				zone.Location.Sub.String(),
@@ -67,8 +67,8 @@ func (zone *Zone) Render() (content []byte) {
 								render.Na("a.headerBlock", "href", ".").N(zone.Location.Departement.String()),
 							),
 							render.N("h1.headerRow",
-								render.Na("a.headerBlock.main", "href", sub).N(sub),
-								render.If(!zone.Location.StationID.Empty(), func() render.Node {
+								render.Na("a.headerBlock.main", "href", sub+".html").N(sub),
+								render.If(!zone.Location.StationID.IsEmpty(), func() render.Node {
 									return render.N("div.headerBlock.main", zone.Location.StationID.String())
 								}),
 							),
@@ -150,7 +150,7 @@ func (vote *Vote) Table() any {
 	abstention := vote.Sum[OpinionAbstention]
 
 	results := any(nil)
-	if !vote.CandidateID.Empty() {
+	if !vote.CandidateID.IsEmpty() {
 		results = render.S(vote.Candidates[:], "", func(candidate Candidate) render.Node {
 			return renderTableCandidate(&candidate, vote.Register, expressed, vote.Results[candidate.ID])
 		})
@@ -203,11 +203,11 @@ func (vote *Vote) Table() any {
 }
 
 func renderTableCandidate(candidate *Candidate, register, expressed, r uint) render.Node {
-	if candidate.Party.Empty() || r == 0 {
+	if candidate.Party.IsEmpty() || r == 0 {
 		return render.Z
 	}
 	name := render.Z
-	if !candidate.Name.Empty() {
+	if !candidate.Name.IsEmpty() {
 		name = render.N("td", "[", candidate.ID+1, "] ", &candidate.Name, candidate.Gender)
 	}
 	return render.N("tr",

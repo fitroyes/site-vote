@@ -23,7 +23,7 @@ func (n *Name) String() string {
 	return string(n[:])
 }
 
-func (n *Name) Empty() bool {
+func (n *Name) IsEmpty() bool {
 	return n[0] == 0
 }
 
@@ -109,7 +109,7 @@ func locationCompare(a, b Location) int {
 }
 
 func (location *Location) Name() string {
-	if location.StationID.Empty() {
+	if location.StationID.IsEmpty() {
 		return location.Sub.String()
 	} else {
 		return location.StationID.String()
@@ -120,15 +120,15 @@ func (location *Location) Name() string {
 func (location *Location) AbsolutePath() string {
 	switch location.Departement {
 	case 0:
-		if location.Sub.Empty() {
+		if location.Sub.IsEmpty() {
 			return "index.html"
 		} else {
 			return location.Sub.String() + ".html"
 		}
 	default:
-		if location.Sub.Empty() {
+		if location.Sub.IsEmpty() {
 			return location.Departement.Code() + "/index.html"
-		} else if location.StationID.Empty() {
+		} else if location.StationID.IsEmpty() {
 			return location.Departement.Code() + "/" + location.Sub.String() + ".html"
 		} else {
 			return location.Departement.Code() + "/" + location.Sub.String() + "." + location.StationID.String() + ".html"

@@ -8,23 +8,23 @@ type Departement byte
 func (d Departement) AbsolutePath(location *Location) string {
 	switch d {
 	case location.Departement:
-		if location.Sub.Empty() {
+		if location.Sub.IsEmpty() {
 			return ""
-		} else if location.StationID.Empty() {
+		} else if location.StationID.IsEmpty() {
 			return location.Sub.String() + ".html"
 		} else {
 			return location.Sub.String() + "." + location.StationID.String() + ".html"
 		}
 	case 0:
-		if location.Sub.Empty() {
+		if location.Sub.IsEmpty() {
 			return d.String() + "/"
-		} else if location.StationID.Empty() {
+		} else if location.StationID.IsEmpty() {
 			return d.String() + "/" + location.Sub.String() + ".html"
 		} else {
 			return d.String() + "/" + location.Sub.String() + "." + location.StationID.String() + ".html"
 		}
 	default:
-		if location.Sub.Empty() {
+		if location.Sub.IsEmpty() {
 			return ".."
 		} else {
 			return "../" + location.Sub.String() + ".html"
@@ -35,23 +35,23 @@ func (d Departement) AbsolutePath(location *Location) string {
 func (d Departement) Path(location *Location) string {
 	switch d {
 	case location.Departement:
-		if location.Sub.Empty() {
+		if location.Sub.IsEmpty() {
 			return ""
-		} else if location.StationID.Empty() {
+		} else if location.StationID.IsEmpty() {
 			return location.Sub.String() + ".html"
 		} else {
 			return location.Sub.String() + "." + location.StationID.String() + ".html"
 		}
 	case 0:
-		if location.Sub.Empty() {
+		if location.Sub.IsEmpty() {
 			return d.String() + "/"
-		} else if location.StationID.Empty() {
+		} else if location.StationID.IsEmpty() {
 			return d.String() + "/" + location.Sub.String() + ".html"
 		} else {
 			return d.String() + "/" + location.Sub.String() + "." + location.StationID.String() + ".html"
 		}
 	default:
-		if location.Sub.Empty() {
+		if location.Sub.IsEmpty() {
 			return ".."
 		} else {
 			return "../" + location.Sub.String() + ".html"
@@ -411,29 +411,29 @@ var departementConst2Code = [256]string{
 	DepartementNouvelleCalédonie:  "988",
 }
 
-var DepartementCode2Const = func() (m map[string]Departement) {
-	m = make(map[string]Departement, len(departementConst2Code))
+var DepartementCode2Const = func() (m map[Name]Departement) {
+	m = make(map[Name]Departement, len(departementConst2Code))
 	for d, code := range departementConst2Code {
-		m[code] = Departement(d)
+		m[NewName(code)] = Departement(d)
 	}
-	m["01"] = 1
-	m["02"] = 2
-	m["03"] = 3
-	m["04"] = 4
-	m["05"] = 5
-	m["06"] = 6
-	m["07"] = 7
-	m["08"] = 8
-	m["09"] = 9
-	m["ZA"] = DepartementGuadeloupe
-	m["ZB"] = DepartementMartinique
-	m["ZC"] = DepartementGuyane
-	m["ZD"] = DepartementLaRéunion
-	m["ZM"] = DepartementMayotte
-	m["ZN"] = DepartementNouvelleCalédonie
-	m["ZP"] = DepartementNouvelleCalédonie
-	m["ZS"] = DepartementSaintPierreEtMiquelon
-	m["ZW"] = DepartementFrançaisÉtablisHorsDeFrance
+	m[NewName("01")] = 1
+	m[NewName("02")] = 2
+	m[NewName("03")] = 3
+	m[NewName("04")] = 4
+	m[NewName("05")] = 5
+	m[NewName("06")] = 6
+	m[NewName("07")] = 7
+	m[NewName("08")] = 8
+	m[NewName("09")] = 9
+	m[NewName("ZA")] = DepartementGuadeloupe
+	m[NewName("ZB")] = DepartementMartinique
+	m[NewName("ZC")] = DepartementGuyane
+	m[NewName("ZD")] = DepartementLaRéunion
+	m[NewName("ZM")] = DepartementMayotte
+	m[NewName("ZN")] = DepartementNouvelleCalédonie
+	m[NewName("ZP")] = DepartementNouvelleCalédonie
+	m[NewName("ZS")] = DepartementSaintPierreEtMiquelon
+	m[NewName("ZW")] = DepartementFrançaisÉtablisHorsDeFrance
 	return
 }()
 
