@@ -16,7 +16,7 @@ type Event struct {
 
 	Option []Option
 
-	// True if a you can vote to multuple option.
+	// True if a you can vote to multiple option.
 	// Example: Municipale élection in France where max 999 citizens live in the city.
 	SplitVoting bool
 }
