@@ -29,6 +29,7 @@ func main() {
 
 		extract(fsys, "municipales_2026_T1", vote.Municipales_2026_T1),
 
+		extract(fsys, "presidentiel_2017_T1", vote.Presidentiel_2017_T1),
 		extract(fsys, "presidentiel_2022_T1", vote.Presidentiel_2022_T1),
 	}
 	events := make([]common2.Event, 0)
