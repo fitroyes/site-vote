@@ -48,6 +48,10 @@ func main() {
 	writefs.WriteFile(out, "favicon.ico", common2.FAVICON)
 	writefs.WriteFile(out, "opg.webp", common2.OPG_ICON)
 
+	for _, z := range common2.MergeDepartements(events) {
+		writefs.WriteFile(out, z.Location.AbsolutePath(), z.Render())
+	}
+
 	cities := common2.MergeCities(events)
 	for _, city := range cities {
 		if city.Location.Departement != common2.DepartementAube {

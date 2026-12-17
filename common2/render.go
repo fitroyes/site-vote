@@ -44,7 +44,8 @@ func (zone *Zone) Render() (content []byte) {
 				render.If(!zone.Location.StationID.IsEmpty(), func() render.Node {
 					return render.N("", "[", zone.Location.StationID.String(), "] ")
 				}),
-				zone.Location.Sub.String(),
+				render.IfS(!zone.Location.Sub.IsEmpty(), zone.Location.Sub.String()),
+				render.IfS(zone.Location.Sub.IsEmpty(), zone.Location.Departement.String()),
 			),
 		),
 		render.N("body",
@@ -63,6 +64,15 @@ func (zone *Zone) Render() (content []byte) {
 							),
 							render.N("h1.headerRow",
 								render.Na("a.headerBlock.main", "href", sub).N(sub),
+							),
+						)
+					} else if zone.Location.Sub.IsEmpty() {
+						return render.N("",
+							render.N("div.headerRow",
+								render.Na("a.headerBlock", "href", "..").N("France"),
+							),
+							render.N("h1.headerRow",
+								render.Na("a.headerBlock.main", "href", ".").N(zone.Location.Departement.String()),
 							),
 						)
 					} else {
@@ -102,10 +112,10 @@ func (zone *Zone) Render() (content []byte) {
 					A("placeholder", "Recherche dans les champs suivants:").N(),
 				),
 				render.If(len(zone.Top) != 0, func() render.Node {
-					return render.N("ul.sub", render.S(zone.Top[:], "", zone.locationLink))
+					return render.N("ul.sub", render.S(zone.Top, "", zone.locationLink))
 				}),
 				render.If(len(zone.Sub) != 0, func() render.Node {
-					return render.N("ul.sub", render.S(zone.Sub[:], "", zone.locationLink))
+					return render.N("ul.sub", render.S(zone.Sub, "", zone.locationLink))
 				}),
 				// Each elections
 				render.S(zone.Votes[:], "", func(vote Vote) render.Node {
@@ -135,6 +145,9 @@ func (zone *Zone) Render() (content []byte) {
 }
 
 func (zone *Zone) locationLink(location Location) render.Node {
+	if location.Sub.IsEmpty() {
+		return render.N("li", render.Na("a", "href", location.Departement.Code()+"/").N(location.Departement.Code(), " ", location.Departement.String()))
+	}
 	return render.N("li", render.Na("a", "href", zone.Location.Departement.Path(&location)).N(location.Name()))
 }
 
@@ -201,7 +214,7 @@ func (vote *Vote) Table() any {
 		),
 		render.N("tr",
 			render.N("td.nb", vote.Register),
-			render.N("td"),
+			render.N("td.nb", "100 %"),
 			render.N("td", "Total"),
 		),
 	)

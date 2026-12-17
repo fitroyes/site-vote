@@ -7,14 +7,45 @@ import (
 )
 
 func MergeFrance(events []Event) (z Zone) {
+	z.Location.Sub = NewName("France")
 	z.Sub = make([]Location, 0, len(departementConst2Name))
-	for d := range departementConst2Name {
+	for d, n := range departementConst2Name {
+		if n == "" {
+			continue
+		}
 		z.Sub = append(z.Sub, Location{Departement: Departement(d)})
 	}
 	for _, e := range events {
 		z.mergeVote(&e)
 	}
 	return
+}
+
+func MergeDepartements(events []Event) []*Zone {
+	m := make(map[Departement]*Zone)
+	for _, event := range events {
+		z := m[event.Departement]
+		if z == nil {
+			z = &Zone{
+				Location: Location{Departement: event.Departement},
+			}
+			m[event.Departement] = z
+		}
+		if !event.Circonscription.IsEmpty() {
+			z.Top = append(z.Top, Location{Departement: event.Departement, Sub: event.Circonscription})
+		}
+		z.Sub = append(z.Sub, Location{Departement: event.Departement, Sub: event.City})
+		z.mergeVote(&event)
+	}
+	zones := make([]*Zone, 0, len(m))
+	for _, z := range m {
+		slices.SortFunc(z.Top, locationCompare)
+		z.Top = slices.CompactFunc(z.Top, func(a, b Location) bool { return a == b })
+		slices.SortFunc(z.Sub, locationCompare)
+		z.Sub = slices.CompactFunc(z.Sub, func(a, b Location) bool { return a == b })
+		zones = append(zones, z)
+	}
+	return zones
 }
 
 func MergeCities(events []Event) (cities map[Location]*Zone) {
@@ -58,12 +89,12 @@ func MergeCities(events []Event) (cities map[Location]*Zone) {
 		city.Top = slices.CompactFunc(city.Top, func(a, b Location) bool {
 			return locationCompare(a, b) == 0
 		})
+		slices.SortFunc(city.Sub, locationCompare)
+		city.Sub = slices.CompactFunc(city.Sub, func(a, b Location) bool {
+			return locationCompare(a, b) == 0
+		})
 		if len(city.Sub) > 1 {
 			city.ManyStationInCity = true
-			slices.SortFunc(city.Sub, locationCompare)
-			city.Sub = slices.CompactFunc(city.Sub, func(a, b Location) bool {
-				return locationCompare(a, b) == 0
-			})
 			for i := range city.Votes {
 				slices.SortFunc(city.Votes[i].Sub, func(a, b SubVote) int {
 					return locationCompare(a.Location, b.Location)
