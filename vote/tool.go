@@ -67,3 +67,6 @@ func setSplitVoting(events []common2.Event) {
 		}
 	}
 }
+
+func N(s string) common2.Name  { return common2.NewName(s) }
+func NB(s []byte) common2.Name { return common2.NewNameBytes(s) }

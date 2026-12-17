@@ -17,7 +17,6 @@ func MergeCities(events []Event) (cities map[Location]*Zone) {
 		if !ok {
 			z = &Zone{
 				Location: location,
-				Top:      []Location{{Departement: event.Departement}},
 			}
 			cities[location] = z
 		}
@@ -130,7 +129,8 @@ func (zone *Zone) mergeVote(event *Event) {
 			sortCandidates(event.Candidates[:])
 			vote.Candidates = event.Candidates
 			vote.Results = event.Results
-		} else if vote.CandidateID == event.CandidateID {
+		}
+		if vote.CandidateID == event.CandidateID && !vote.CandidateID.IsEmpty() {
 			for _, candidate := range event.Candidates {
 				if candidate.Name.IsEmpty() {
 					continue
@@ -139,7 +139,7 @@ func (zone *Zone) mergeVote(event *Event) {
 				vote.Sum[candidate.Opinion] += event.Results[candidate.ID]
 			}
 		} else {
-			if vote.CandidateID.IsEmpty() {
+			if !vote.CandidateID.IsEmpty() {
 				vote.CandidateID = Name{}
 				vote.Candidates = [CandidatesLen]Candidate{}
 				vote.Results = [CandidatesLen]uint{}
