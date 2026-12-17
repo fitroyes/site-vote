@@ -3,11 +3,11 @@ package common2
 type VoteID int
 
 const (
-	VotePresidential2017T1 VoteID = iota
-	VotePresidential2022T1
-	VoteLegislatives2022T1
+	VoteMunicipales2026T1 VoteID = iota
 	VoteLegislatives2024T1
-	VoteMunicipales2026T1
+	VoteLegislatives2022T1
+	VotePresidential2022T1
+	VotePresidential2017T1
 	VoteIDLen
 )
 
