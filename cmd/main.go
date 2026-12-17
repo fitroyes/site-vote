@@ -52,6 +52,10 @@ func main() {
 		writefs.WriteFile(out, z.Location.AbsolutePath(), z.Render())
 	}
 
+	for _, z := range common2.MergeCirconscription(events) {
+		writefs.WriteFile(out, z.Location.AbsolutePath(), z.Render())
+	}
+
 	cities := common2.MergeCities(events)
 	for _, city := range cities {
 		if city.Location.Departement != common2.DepartementAube {

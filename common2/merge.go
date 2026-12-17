@@ -48,6 +48,51 @@ func MergeDepartements(events []Event) []*Zone {
 	return zones
 }
 
+func MergeCirconscription(events []Event) []*Zone {
+	// Circo by vote station
+	stations := make(map[Location]Name)
+	for _, event := range events {
+		if event.Circonscription.IsEmpty() {
+			continue
+		}
+		l := Location{
+			Departement: event.Departement,
+			Sub:         event.City,
+			StationID:   event.StationID,
+		}
+		stations[l] = event.Circonscription
+	}
+
+	m := make(map[Location]*Zone)
+	for _, event := range events {
+		l := Location{
+			Departement: event.Departement,
+			Sub: stations[Location{
+				Departement: event.Departement,
+				Sub:         event.City,
+				StationID:   event.StationID,
+			}],
+		}
+		if l.Sub.IsEmpty() {
+			continue
+		}
+		z := m[l]
+		if z == nil {
+			z = &Zone{Location: l}
+			m[l] = z
+		}
+		z.Sub = append(z.Sub, Location{Departement: event.Departement, Sub: event.City})
+		z.mergeVote(&event)
+	}
+	zones := make([]*Zone, 0, len(m))
+	for _, z := range m {
+		slices.SortFunc(z.Sub, locationCompare)
+		z.Sub = slices.CompactFunc(z.Sub, func(a, b Location) bool { return a == b })
+		zones = append(zones, z)
+	}
+	return zones
+}
+
 func MergeCities(events []Event) (cities map[Location]*Zone) {
 	cities = make(map[Location]*Zone, len(events))
 	for _, event := range events {
