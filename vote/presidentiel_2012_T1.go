@@ -12,7 +12,7 @@ func Presidentiel_2012_T1(data []byte) []common2.Event {
 		{ID: 0, Name: common2.NewName("Eva JOLY"), Gender: common2.GenderWoman, Opinion: common2.OpinionLeft, Party: common2.NewName("EELV")},
 		{ID: 1, Name: common2.NewName("Marine LE PEN"), Gender: common2.GenderWoman, Opinion: common2.OpinionFarRight, Party: common2.NewName("FN")},
 		{ID: 2, Name: common2.NewName("Nicolas SARKOZY"), Gender: common2.GenderMan, Opinion: common2.OpinionRight, Party: common2.NewName("UMP")},
-		{ID: 3, Name: common2.NewName("Jean-Luc MÉLENCHON"), Gender: common2.GenderMan, Opinion: common2.OpinionFarLeft, Party: common2.NewName("FG")},
+		{ID: 3, Name: common2.NewName("Jean-Luc MÉLENCHON"), Gender: common2.GenderMan, Opinion: common2.OpinionLeft, Party: common2.NewName("FG")},
 		{ID: 4, Name: common2.NewName("Philippe POUTOU"), Gender: common2.GenderMan, Opinion: common2.OpinionFarLeft, Party: common2.NewName("NPA")},
 		{ID: 5, Name: common2.NewName("Nathalie ARTHAUD"), Gender: common2.GenderWoman, Opinion: common2.OpinionFarLeft, Party: common2.NewName("LO")},
 		{ID: 6, Name: common2.NewName("Jacques CHEMINADE"), Gender: common2.GenderMan, Opinion: common2.OpinionFarRight, Party: common2.NewName("SP")},
@@ -22,7 +22,7 @@ func Presidentiel_2012_T1(data []byte) []common2.Event {
 	}
 
 	lines := parseISO8859_1(data, []byte(";"))
-	events := make([]common2.Event, 0, len(lines)/10)
+	events := make([]common2.Event, 0, len(lines)/10/2)
 
 	for line := range slices.Chunk(lines, 10) {
 		if line[0][0][0] == '2' {
@@ -30,7 +30,8 @@ func Presidentiel_2012_T1(data []byte) []common2.Event {
 		}
 		results := [common2.CandidatesLen]uint{}
 		for j := range 10 {
-			results[j] = parseUint(line[j][14])
+			// Why -2 ???
+			results[parseUint(line[j][10])-2] = parseUint(line[j][14])
 		}
 		register := parseUint(line[0][7])
 		valid := parseUint(line[0][8])
