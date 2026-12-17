@@ -8,6 +8,7 @@ const (
 	VoteLegislatives2022T1
 	VotePresidential2022T1
 	VotePresidential2017T1
+	VotePresidential2012T1
 	VoteIDLen
 )
 
@@ -22,6 +23,8 @@ func (v VoteID) String() string {
 	case VoteMunicipales2026T1:
 		return "2026-03-15 Municipales tour 1"
 
+	case VotePresidential2012T1:
+		return "2012-04-22 Présidentiel tour 1"
 	case VotePresidential2017T1:
 		return "2017-04-23 Présidentiel tour 1"
 	case VotePresidential2022T1:
@@ -42,6 +45,8 @@ func (v VoteID) Code() string {
 	case VoteMunicipales2026T1:
 		return "2026-03-15M.T1"
 
+	case VotePresidential2012T1:
+		return "2012-04-22P.T1"
 	case VotePresidential2017T1:
 		return "2017-04-23P.T1"
 	case VotePresidential2022T1:
