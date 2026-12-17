@@ -39,6 +39,9 @@ func MergeDepartements(events []Event) []*Zone {
 	}
 	zones := make([]*Zone, 0, len(m))
 	for _, z := range m {
+		if z.Location == (Location{}) {
+			continue
+		}
 		slices.SortFunc(z.Top, locationCompare)
 		z.Top = slices.CompactFunc(z.Top, func(a, b Location) bool { return a == b })
 		slices.SortFunc(z.Sub, locationCompare)
