@@ -70,3 +70,11 @@ func setSplitVoting(events []common2.Event) {
 
 func N(s string) common2.Name  { return common2.NewName(s) }
 func NB(s []byte) common2.Name { return common2.NewNameBytes(s) }
+
+func normStationID(id []byte) common2.Name {
+	id = bytes.TrimLeft(id, "0")
+	if len(id) == 1 {
+		return common2.Name{'0', id[0]}
+	}
+	return NB(id)
+}

@@ -14,7 +14,7 @@ func Municipales_2026_T1(data []byte) []common2.Event {
 	events := make([]common2.Event, len(lines))
 
 	for i, line := range lines {
-		city := common2.NewNameBytes(line[3])
+		city := NB(line[3])
 		switch city {
 		case
 			common2.NewName(`Saint-Cyr-du-Gault`),
@@ -29,7 +29,7 @@ func Municipales_2026_T1(data []byte) []common2.Event {
 		events[i] = common2.Event{
 			Departement: common2.DepartementCode2Const[common2.NewNameBytes(line[0])],
 			City:        city,
-			StationID:   common2.NewNameBytes(line[4]),
+			StationID:   normStationID(line[4]),
 
 			VoteID: common2.VoteMunicipales2026T1,
 

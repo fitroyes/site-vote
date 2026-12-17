@@ -21,7 +21,7 @@ func Legislatives_2022_T1(data []byte) []common2.Event {
 			Departement:     departement,
 			Circonscription: NB(bytes.TrimLeft(line[2], "0")),
 			City:            NB(line[5]),
-			StationID:       NB(line[6]),
+			StationID:       normStationID(line[6]),
 
 			VoteID:      common2.VoteLegislatives2022T1,
 			CandidateID: candidateID,

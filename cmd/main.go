@@ -42,6 +42,12 @@ func main() {
 	}
 	events = append(events, vote.Legislatives_2022_T1(data)...)
 
+	data, err = extract(fsys, "legislatives_2024_T1")
+	if err != nil {
+		panic(err)
+	}
+	events = append(events, vote.Legislatives_2024_T1(data)...)
+
 	// Common
 	out := writefs.Os("public")
 	writefs.WriteFile(out, "style.css", common2.STYLE)

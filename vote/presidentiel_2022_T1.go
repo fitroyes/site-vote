@@ -33,9 +33,9 @@ func Presidentiel_2022_T1(data []byte) []common2.Event {
 			results[j] = parseUint(line[21+j*7+4])
 		}
 		events[i] = common2.Event{
-			Departement: common2.DepartementName2Const[common2.NewNameBytes(line[1])],
-			City:        common2.NewNameBytes(line[5]),
-			StationID:   common2.NewNameBytes(line[6]),
+			Departement: common2.DepartementName2Const[NB(line[1])],
+			City:        NB(line[5]),
+			StationID:   normStationID(line[6]),
 
 			VoteID: common2.VotePresidential2022T1,
 
