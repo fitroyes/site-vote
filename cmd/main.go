@@ -65,6 +65,9 @@ func main() {
 			writefs.WriteFile(out, station.Location.AbsolutePath(), station.Render())
 		}
 	}
+
+	fr := common2.MergeFrance(events)
+	writefs.WriteFile(out, "index.html", fr.Render())
 }
 
 func extract(fsys fs.FS, name string) ([]byte, error) {

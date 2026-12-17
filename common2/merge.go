@@ -6,6 +6,17 @@ import (
 	"slices"
 )
 
+func MergeFrance(events []Event) (z Zone) {
+	z.Sub = make([]Location, 0, len(departementConst2Name))
+	for d := range departementConst2Name {
+		z.Sub = append(z.Sub, Location{Departement: Departement(d)})
+	}
+	for _, e := range events {
+		z.mergeVote(&e)
+	}
+	return
+}
+
 func MergeCities(events []Event) (cities map[Location]*Zone) {
 	cities = make(map[Location]*Zone, len(events))
 	for _, event := range events {
