@@ -46,6 +46,7 @@ func main() {
 	out := writefs.Os("public")
 	writefs.WriteFile(out, "style.css", common2.STYLE)
 	writefs.WriteFile(out, "favicon.ico", common2.FAVICON)
+	writefs.WriteFile(out, "opg.webp", common2.OPG_ICON)
 
 	cities := common2.MergeCities(events)
 	for _, city := range cities {

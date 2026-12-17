@@ -18,6 +18,9 @@ var (
 
 	//go:embed favicon.webp
 	FAVICON []byte
+
+	//go:embed opg.webp
+	OPG_ICON []byte
 )
 
 func init() {
@@ -35,6 +38,8 @@ func (zone *Zone) Render() (content []byte) {
 			render.IfS(zone.Location.Departement != 0, render.H(`<link rel=stylesheet href=../style.css>`)),
 			render.IfS(zone.Location.Departement == 0, render.H(`<link rel=icon href=favicon.ico>`)),
 			render.IfS(zone.Location.Departement != 0, render.H(`<link rel=icon href=../favicon.ico>`)),
+			render.H(`<meta property=og:image content=https://vote.naube.fr/opg.webp>`),
+			render.H(`<meta property=description content="Résultats des élections en France">`),
 			render.N("title",
 				render.If(!zone.Location.StationID.IsEmpty(), func() render.Node {
 					return render.N("", "[", zone.Location.StationID.String(), "] ")
